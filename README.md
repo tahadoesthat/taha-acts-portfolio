@@ -13,8 +13,6 @@ Deployed with AWS Amplify Gen 3 (`amplify.jsonc`):
 
 Pushes to `main` deploy to production; other branches deploy to preview.
 
-The site previously ran on Vercel (`vercel.json` and the Vercel project are still present).
-
 ## Local development
 
 ```bash
