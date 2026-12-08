@@ -313,9 +313,11 @@ export default function CheckoutPage() {
                       </span>
                     </div>
 
-                    {tax && (
+                    {typeof breakdown?.totals?.tax === 'number' && (
                       <p className="mt-1 text-right text-xs text-[#64748B] sm:text-sm">
-                        Includes {tax} tax
+                        {breakdown.totals.tax > 0 && tax
+                          ? `Includes ${tax} tax`
+                          : 'No tax applies for your location.'}
                       </p>
                     )}
 
