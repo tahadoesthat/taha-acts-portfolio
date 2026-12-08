@@ -344,8 +344,8 @@ export default function CheckoutPage() {
                     )}
 
                     <p className="mt-4 text-xs leading-relaxed text-[#64748B]">
-                      Amounts are calculated by Paddle, include tax and are
-                      charged securely through the payment form.
+                      Amounts are calculated by Paddle, include any applicable
+                      tax and are charged securely through the payment form.
                     </p>
                   </div>
 
