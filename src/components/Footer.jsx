@@ -1,9 +1,11 @@
 import React from 'react';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
+import { legalNav } from '../data/legalContent';
+import { openCookieSettings } from '../lib/cookieConsent';
 import { LogoMark } from './ui/Primitives';
 
-export default function Footer() {
+export default function Footer({ homeHref = '#top' }) {
   const { brand, footer } = siteContent;
 
   return (
@@ -16,7 +18,7 @@ export default function Footer() {
           {/* Left: Logo + tagline */}
           <div className="max-w-sm">
             <a
-              href="#top"
+              href={homeHref}
               className="inline-flex items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <LogoMark className="h-9 w-9" />
@@ -51,8 +53,31 @@ export default function Footer() {
         </div>
 
         {/* Bottom row */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-heading tracking-[0.14em] text-[#94A3B8]">
+        <div className="pt-8 flex flex-col items-center gap-5 text-xs font-heading tracking-[0.14em] text-[#94A3B8] lg:flex-row lg:justify-between lg:gap-4">
           <p>{footer.copyright}</p>
+
+          <nav
+            aria-label="Legal"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+          >
+            {legalNav.map((item) => (
+              <a
+                key={item.key}
+                href={item.path}
+                className="rounded transition-colors hover:text-[#22D3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                {item.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="rounded transition-colors hover:text-[#22D3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              Cookie settings
+            </button>
+          </nav>
+
           <p>{footer.rightNote}</p>
         </div>
       </div>

@@ -1,52 +1,64 @@
-// Sends website enquiries to a Discord channel via an incoming webhook.
-//
-// NOTE: Because this runs entirely in the browser, the webhook URL is public
-// in the built bundle. Anyone can read it and post to the channel, so treat the
-// webhook as low-trust (Discord's per-webhook rate limit is the only guard).
-// For a hardened setup, proxy this request through a small serverless function.
-const DISCORD_WEBHOOK_URL =
-  'https://discord.com/api/webhooks/1579587955927031908/3woRGhbg4p69qTDzk9r6qG2fTzoJj2e_Z-fKSW_cK4uafoirdGFtfn6xwxxbtMXXvhkQ';
+/**
+ * Sends website enquiries to the Taha Acts backend.
+ *
+ * The frontend never touches Discord webhooks. It POSTs this payload to
+ * VITE_ENQUIRY_ENDPOINT (an Amplify serverless function at
+ * amplify/functions/enquiry/function.ts), which forwards to the correct
+ * Discord channel webhook server-side.
+ *
+ * In local development without VITE_ENQUIRY_ENDPOINT configured, the payload
+ * is logged to the console so the form UI can still be tested.
+ */
 
-const MAX_FIELD_LENGTH = 1024;
-const EMPTY_VALUE = '—';
+const ENDPOINT = import.meta.env.VITE_ENQUIRY_ENDPOINT;
+const IS_DEV = import.meta.env.DEV;
 
-function fieldValue(value) {
-  const trimmed = (value || '').trim();
-  if (!trimmed) return EMPTY_VALUE;
-  return trimmed.length > MAX_FIELD_LENGTH
-    ? `${trimmed.slice(0, MAX_FIELD_LENGTH - 1)}…`
-    : trimmed;
-}
+const toField = (name, value) => ({
+  name,
+  value: value?.trim() ? value.trim().slice(0, 1024) : '—',
+  inline: false,
+});
 
-export async function sendQuery({ name, contact, businessName, packageName, message }) {
+export async function sendQuery(form) {
   const payload = {
-    username: 'Taha Acts — Website',
-    // Never ping anyone from a public form.
-    allowed_mentions: { parse: [] },
-    embeds: [
-      {
-        title: '📩 New enquiry',
-        color: 0x22d3ee,
-        fields: [
-          { name: 'Name', value: fieldValue(name), inline: true },
-          { name: 'Contact', value: fieldValue(contact), inline: true },
-          { name: 'Business', value: fieldValue(businessName), inline: true },
-          { name: 'Package', value: fieldValue(packageName), inline: true },
-          { name: 'Message', value: fieldValue(message), inline: false },
-        ],
-        timestamp: new Date().toISOString(),
-      },
+    source: 'taha-acts-website',
+    timestamp: new Date().toISOString(),
+    fields: [
+      toField('Name', form.name),
+      toField('Contact', form.contact),
+      toField('Business', form.businessName),
+      toField('Package', form.packageName),
+      toField('Message', form.message),
     ],
   };
 
-  const res = await fetch(DISCORD_WEBHOOK_URL, {
+  if (!ENDPOINT) {
+    if (IS_DEV) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        'VITE_ENQUIRY_ENDPOINT not set — logging enquiry to console instead. '
+        + 'Configure it to forward submissions to Discord.',
+      );
+      // eslint-disable-next-line no-console
+      console.log('Enquiry payload:', payload);
+      return true;
+    }
+    throw new Error(
+      'Enquiry endpoint is not configured. Set VITE_ENQUIRY_ENDPOINT to your '
+      + 'Amplify function URL (amplify/functions/enquiry) before submitting.',
+    );
+  }
+
+  const res = await fetch(ENDPOINT, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
-    throw new Error(`Discord webhook failed (${res.status}): ${detail}`);
+    throw new Error(`Enquiry endpoint failed (${res.status}): ${detail}`);
   }
+
+  return res.ok;
 }

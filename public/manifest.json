@@ -1,0 +1,24 @@
+{
+  "name": "Taha Acts",
+  "short_name": "Taha Acts",
+  "description": "Websites, branding, and daily social media — built and run for small businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/taha-acts-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/taha-acts-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

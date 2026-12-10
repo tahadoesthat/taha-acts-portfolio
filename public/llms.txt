@@ -1,0 +1,21 @@
+# Taha Acts
+
+Taha Acts builds your website, brand and social media, then runs them for you every day. Monthly packages for small businesses and enterprise consulting.
+
+Site: https://taha-acts-portfolio.amplify.app/
+Contact: info@tahaacts.com | +92 304 8980011 | WhatsApp: https://wa.me/923048980011
+Location: Lahore, Pakistan
+
+## Pages
+
+- / — Homepage: services, packages, process, tech stack, FAQ, contact form
+- /privacy-policy — Privacy Policy
+- /refund-policy — Refund Policy
+- /terms-of-service — Terms of Service
+- /cookie-policy — Cookie Policy
+
+## Offerings
+
+Monthly packages (Starter $34.99/mo, Growth $49.99/mo, Pro $89.99/mo) include a website, social media posting, brand kit, maintenance, Google Business Profile setup, and monthly performance reports. Enterprise consulting from $300/mo includes custom web apps, e-commerce, AI chatbots and WhatsApp automation.
+
+6-month minimum commitment on monthly plans. No online payments are collected on the site; invoices are sent personally after a consultation.

@@ -3,8 +3,6 @@ import { Check, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { siteContent } from '../data/siteContent';
 import { pricingTiers } from '../data/pricingTiers';
-import { usePaddlePrices } from '../hooks/usePaddlePrices';
-import PaddlePrice from './PaddlePrice';
 import {
   Button,
   SectionHeader,
@@ -12,27 +10,38 @@ import {
   staggerItem,
 } from './ui/Primitives';
 
-const FREQUENCIES = [
-  { value: 'month', label: 'Monthly', suffix: '/mo', billingNote: 'Billed monthly' },
-  { value: 'year', label: 'Yearly', suffix: '/yr', billingNote: 'Billed yearly' },
+const TERMS = [
+  {
+    value: 'monthly',
+    label: 'Monthly',
+    suffix: '/mo',
+    billingNote: 'Billed monthly',
+    microNote: '6-month minimum commitment',
+  },
+  {
+    value: 'six-month',
+    label: '6 months',
+    suffix: '/mo',
+    billingNote: 'Billed as a 6-month commitment',
+    microNote: 'Setup included with 6-month plan',
+  },
 ];
 
-export default function PackagesSection() {
+export default function PackagesSection({ onOpenEnquiry }) {
   const { packages } = siteContent;
-  const [frequency, setFrequency] = useState('month');
-  const { prices, loading, error } = usePaddlePrices();
+  const [term, setTerm] = useState('monthly');
 
-  const activeFrequency =
-    FREQUENCIES.find((option) => option.value === frequency) ?? FREQUENCIES[0];
+  const activeTerm = TERMS.find((option) => option.value === term) ?? TERMS[0];
+  const isSixMonth = term === 'six-month';
 
-  const handleSubscribe = (tier) => {
-    if (!tier.priceId[frequency]) return;
-    window.location.href = `/checkout?tier=${tier.id}&billing=${frequency}`;
+  const handleEnquire = (tier) => {
+    if (onOpenEnquiry) {
+      onOpenEnquiry(tier.packageLabel);
+      return;
+    }
+    const contact = document.getElementById('contact');
+    if (contact) contact.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const errorMessage = import.meta.env.DEV
-    ? error
-    : 'Live pricing is temporarily unavailable. Please try again or get in touch.';
 
   return (
     <section
@@ -46,20 +55,20 @@ export default function PackagesSection() {
           subtext={packages.subtext}
         />
 
-        {/* Billing frequency toggle */}
+        {/* Commitment toggle */}
         <div className="flex justify-center mb-10">
           <div
             role="group"
-            aria-label="Billing frequency"
+            aria-label="Plan term"
             className="inline-flex items-center gap-1 rounded-full border border-[rgba(34,211,238,0.22)] bg-white/[0.04] p-1"
           >
-            {FREQUENCIES.map((option) => {
-              const isActive = option.value === frequency;
+            {TERMS.map((option) => {
+              const isActive = option.value === term;
               return (
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() => setFrequency(option.value)}
+                  onClick={() => setTerm(option.value)}
                   aria-pressed={isActive}
                   className={`rounded-full px-5 py-2 font-heading text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                     isActive
@@ -74,15 +83,6 @@ export default function PackagesSection() {
           </div>
         </div>
 
-        {error && (
-          <p
-            role="alert"
-            className="mx-auto mb-8 max-w-2xl rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-center text-sm text-amber-200"
-          >
-            {errorMessage}
-          </p>
-        )}
-
         <motion.div
           variants={staggerContainer}
           initial="hidden"
@@ -92,11 +92,6 @@ export default function PackagesSection() {
         >
           {pricingTiers.map((tier) => {
             const isFeatured = tier.featured;
-            const priceId = tier.priceId[frequency];
-            const formattedPrice = prices[priceId];
-            const setupPrice = prices[tier.priceId.setup];
-            const isMonthly = frequency === 'month';
-            const canCheckout = Boolean(priceId);
 
             return (
               <motion.div
@@ -131,45 +126,30 @@ export default function PackagesSection() {
                       {tier.description}
                     </p>
 
-                    {/* Locale-formatted price from Paddle.PricePreview */}
                     <div className="mt-4 flex items-baseline gap-1.5">
                       <span className="font-heading text-4xl sm:text-5xl font-bold text-[#F8FAFC]">
-                        {formattedPrice ? (
-                          <PaddlePrice value={formattedPrice} />
-                        ) : loading ? (
-                          '…'
-                        ) : (
-                          '—'
-                        )}
+                        {tier.price}
                       </span>
                       <span className="text-base text-[#94A3B8]">
-                        {activeFrequency.suffix}
+                        {activeTerm.suffix}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#64748B]">
-                      {activeFrequency.billingNote}
-                      {formattedPrice ? ' · taxes calculated at checkout' : ''}
+                      {activeTerm.billingNote}
                     </p>
 
-                    {/* Setup fee: charged one-time on Monthly, free with Yearly */}
                     <div className="mt-3 flex flex-wrap items-center gap-2.5 pb-6 border-b border-white/10">
-                      {isMonthly ? (
-                        <span className="text-sm text-[#E2E8F0]">
-                          {setupPrice ? (
-                            <>
-                              <PaddlePrice value={setupPrice} /> one-time setup
-                            </>
-                          ) : (
-                            `${tier.setupPrice} one-time setup`
-                          )}
-                        </span>
-                      ) : (
+                      {isSixMonth ? (
                         <span className="text-sm text-[#94A3B8] line-through">
                           {tier.setupPrice} setup
                         </span>
+                      ) : (
+                        <span className="text-sm text-[#E2E8F0]">
+                          {tier.setupPrice} one-time setup
+                        </span>
                       )}
                       <span className="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                        {tier.setupBadge}
+                        {isSixMonth ? 'Included with 6-month plan' : tier.setupBadge}
                       </span>
                     </div>
 
@@ -199,15 +179,14 @@ export default function PackagesSection() {
                     <div className="mt-8 pt-2">
                       <Button
                         variant={isFeatured ? 'primary' : 'secondary'}
-                        onClick={() => handleSubscribe(tier)}
-                        disabled={!canCheckout}
-                        aria-label={`Subscribe to ${tier.name}`}
+                        onClick={() => handleEnquire(tier)}
+                        aria-label={`Enquire about ${tier.name}`}
                         className="w-full"
                       >
-                        Subscribe
+                        {tier.ctaLabel}
                       </Button>
                       <p className="mt-3 text-center text-xs text-[#64748B]">
-                        Secure checkout powered by Paddle
+                        No online payment. We&apos;ll send an invoice after a quick consultation.
                       </p>
                     </div>
                   </div>

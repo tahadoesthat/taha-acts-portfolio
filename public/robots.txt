@@ -1,0 +1,11 @@
+# Taha Acts - Robots Exclusion Protocol
+# https://taha-acts-portfolio.amplify.app/robots.txt
+
+User-agent: *
+Allow: /
+
+# Disallow nothing public; all pages are intended for discovery by search engines and AI crawlers.
+Disallow:
+
+# Sitemap location
+Sitemap: https://taha-acts-portfolio.amplify.app/sitemap.xml

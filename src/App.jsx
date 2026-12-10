@@ -8,7 +8,6 @@ import EnterpriseSection from './components/EnterpriseSection';
 import ProcessSection from './components/ProcessSection';
 import CapabilitiesSection from './components/CapabilitiesSection';
 import TechStackSection from './components/TechStackSection';
-import PortfolioSection from './components/PortfolioSection';
 import FaqSection from './components/FaqSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
@@ -41,12 +40,11 @@ export default function App() {
         <main id="main-content">
           <Hero />
           <IncludedSection />
-          <PackagesSection />
+          <PackagesSection onOpenEnquiry={openEnquiry} />
           <EnterpriseSection onOpenEnquiry={openEnquiry} />
           <ProcessSection />
           <CapabilitiesSection />
           <TechStackSection />
-          <PortfolioSection />
           <FaqSection />
           <ContactSection selectedPackage={selectedPackage} />
         </main>

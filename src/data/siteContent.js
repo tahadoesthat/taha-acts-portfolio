@@ -3,7 +3,7 @@ export const siteContent = {
     name: 'Taha Acts',
     tagline: 'Websites, branding, and daily social media — built and run for small businesses.',
     logoPath: '/taha-acts-logo.png', // Optional: place your logo file at public/taha-acts-logo.png
-    phone: '03048980011',
+    phone: '+92 304 8980011',
     whatsappNumber: '923048980011',
     email: 'info@tahaacts.com',
     location: 'Lahore, PK',
@@ -82,9 +82,9 @@ export const siteContent = {
     eyebrow: 'MONTHLY PACKAGES',
     heading: 'Simple plans built for steady growth.',
     subtext:
-      'Pick the tier that fits your stage. Setup is free on yearly plans.',
+      'Pick the tier that fits your stage. We\'ll confirm scope on a quick call and send an invoice personally.',
     microcopy:
-      'Starting prices. 6-month minimum, then month-to-month. Domain and ad spend paid by client.',
+      'Starting prices. 6-month minimum commitment, then month-to-month. Domain and ad spend paid by client. Invoices are sent personally after consultation.',
     items: [
       {
         id: 'starter',
@@ -93,10 +93,10 @@ export const siteContent = {
         period: '/mo',
         tagline: 'Get Online',
         setupPrice: '$75',
-        setupBadge: 'FREE with yearly plan',
+        setupBadge: 'Included with 6-month plan',
         highlighted: false,
         popularBadge: null,
-        ctaLabel: 'Choose Starter',
+        ctaLabel: 'Enquire about Starter',
         features: [
           {
             text: '1-page responsive website (services, contact form, WhatsApp button, map)',
@@ -117,10 +117,10 @@ export const siteContent = {
         period: '/mo',
         tagline: 'Get Noticed',
         setupPrice: '$150',
-        setupBadge: 'FREE with yearly plan',
+        setupBadge: 'Included with 6-month plan',
         highlighted: true,
         popularBadge: 'Most Popular',
-        ctaLabel: 'Choose Growth',
+        ctaLabel: 'Enquire about Growth',
         features: [
           {
             text: '5-page website with basic SEO and Google Analytics',
@@ -147,10 +147,10 @@ export const siteContent = {
         period: '/mo',
         tagline: 'Get Customers',
         setupPrice: '$300',
-        setupBadge: 'FREE with yearly plan',
+        setupBadge: 'Included with 6-month plan',
         highlighted: false,
         popularBadge: null,
-        ctaLabel: 'Choose Pro',
+        ctaLabel: 'Enquire about Pro',
         features: [
           {
             text: '8-10 page website or catalog with WhatsApp ordering',
@@ -265,39 +265,6 @@ export const siteContent = {
       'Linux Foundation',
       'Google Cloud',
       'AWS',
-    ],
-  },
-
-  portfolio: {
-    eyebrow: 'PORTFOLIO',
-    heading: 'Concept work & visual direction.',
-    subtext:
-      'Preview the clean, conversion-focused layouts we design for growing businesses. Replace these placeholders with live client launches.',
-    items: [
-      {
-        id: 'concept-1',
-        tag: 'Concept project',
-        title: '[PLACEHOLDER] Local Service Brand & Booking Site',
-        description:
-          '[PLACEHOLDER] Complete brand refresh, 5-page responsive website, and daily Instagram + Facebook calendar.',
-        accent: 'from-cyan-500/25 via-sky-500/10 to-transparent',
-      },
-      {
-        id: 'concept-2',
-        tag: 'Concept project',
-        title: '[PLACEHOLDER] Retail Catalog with WhatsApp Ordering',
-        description:
-          '[PLACEHOLDER] Product showcase built for mobile shoppers with one-tap WhatsApp checkout and weekly reels.',
-        accent: 'from-emerald-500/25 via-cyan-500/10 to-transparent',
-      },
-      {
-        id: 'concept-3',
-        tag: 'Concept project',
-        title: '[PLACEHOLDER] B2B Consulting & Lead Engine',
-        description:
-          '[PLACEHOLDER] High-trust landing experience, LinkedIn presence, and automated inquiry routing.',
-        accent: 'from-lime-400/20 via-cyan-500/10 to-transparent',
-      },
     ],
   },
 

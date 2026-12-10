@@ -107,7 +107,7 @@ export default function Navbar({ onOpenEnquiry }) {
       {mobileOpen && (
         <div
           id="mobile-nav-panel"
-          className="lg:hidden absolute top-16 inset-x-0 bg-[#0A0F24]/98 backdrop-blur-xl border-b border-[rgba(34,211,238,0.2)] px-4 sm:px-6 py-6 shadow-2xl"
+          className="lg:hidden absolute top-16 inset-x-0 bg-[#0A0F24] border-b border-[rgba(34,211,238,0.2)] px-4 sm:px-6 py-6 shadow-2xl"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {siteContent.nav.links.map((link) => {

@@ -17,9 +17,6 @@ dist-ssr
 .env.*
 !.env.example
 
-# Local Paddle setup secrets / reports
-.paddle-sandbox-key
-.paddle-setup-report.json
 
 # Local dev server state
 .dev-server.pid
