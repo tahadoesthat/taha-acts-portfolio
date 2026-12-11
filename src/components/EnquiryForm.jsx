@@ -1,7 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { siteContent } from '../data/siteContent';
+import {
+  defaultPackageId,
+  getPackageLabel,
+  packageOptions,
+} from '../data/pricingTiers';
 import { sendQuery } from '../lib/discord';
+import {
+  ENQUIRY_LIMITS,
+  HONEYPOT_FIELD,
+  LAST_SUBMIT_KEY,
+  getCooldownRemaining,
+  isFilledTooQuickly,
+  isHoneypotTripped,
+  normalizeEnquiry,
+  validateEnquiry,
+} from '../lib/enquiry';
 import { Button } from './ui/Primitives';
 
 const inputBase =
@@ -9,49 +23,71 @@ const inputBase =
 const labelBase =
   'block font-heading text-xs font-semibold uppercase tracking-[0.14em] text-[#CBD5E1] mb-2';
 
+const VALID_PACKAGE_IDS = packageOptions.map((option) => option.id);
+
+function readLastSubmitAt() {
+  try {
+    return Number(window.localStorage.getItem(LAST_SUBMIT_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function recordSubmitAt() {
+  try {
+    window.localStorage.setItem(LAST_SUBMIT_KEY, String(Date.now()));
+  } catch {
+    // Storage can be unavailable in private mode; the in-memory cooldown below
+    // still protects the current visit.
+  }
+}
+
 export default function EnquiryForm({
-  selectedPackage,
+  selectedPackageId,
   idPrefix = 'enquiry',
   onSuccess,
 }) {
-  const { contact } = siteContent;
-
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     name: '',
     contact: '',
     businessName: '',
-    packageName: contact.packageOptions[1], // Default to Growth
+    packageId: selectedPackageId ?? defaultPackageId,
     message: '',
-  });
+  }));
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error' | 'submitError'
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error' | 'submitError' | 'rateLimited'
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [syncedPackageId, setSyncedPackageId] = useState(
+    selectedPackageId ?? defaultPackageId
+  );
+  // Set after mount so the "too fast to be human" check has a stable start time.
+  const formStartedAt = useRef(0);
 
   useEffect(() => {
-    if (selectedPackage) {
-      setFormData((prev) => ({ ...prev, packageName: selectedPackage }));
-    }
-  }, [selectedPackage]);
+    formStartedAt.current = Date.now();
+  }, []);
+
+  // Adjust state when the caller picks a different package (React's documented
+  // "derive state from props" pattern) instead of syncing in an effect.
+  if (selectedPackageId && selectedPackageId !== syncedPackageId) {
+    setSyncedPackageId(selectedPackageId);
+    setFormData((prev) => ({ ...prev, packageId: selectedPackageId }));
+  }
 
   const validate = () => {
-    const nextErrors = {};
-    if (!formData.name.trim()) {
-      nextErrors.name = 'Please enter your name.';
-    }
-    if (!formData.contact.trim()) {
-      nextErrors.contact = 'Please enter a number or email so we can reach you.';
-    }
-    if (!formData.packageName) {
-      nextErrors.packageName = 'Please select a package.';
-    }
-    if (!formData.message.trim() || formData.message.trim().length < 8) {
-      nextErrors.message = 'Please share a short note (at least 8 characters).';
-    }
+    const nextErrors = validateEnquiry(formData, VALID_PACKAGE_IDS);
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === HONEYPOT_FIELD) {
+      setHoneypot(value);
+      return;
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
@@ -64,6 +100,24 @@ export default function EnquiryForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (status === 'submitting') return;
+
+    // Honeypot and "too fast to be human" checks. Pretend the enquiry was sent
+    // so simple bots do not learn that they were filtered out.
+    if (
+      isHoneypotTripped({ [HONEYPOT_FIELD]: honeypot }) ||
+      isFilledTooQuickly(Date.now() - formStartedAt.current)
+    ) {
+      setStatus('success');
+      return;
+    }
+
+    const remaining = getCooldownRemaining(readLastSubmitAt());
+    if (remaining > 0) {
+      setCooldownSeconds(Math.ceil(remaining / 1000));
+      setStatus('rateLimited');
+      return;
+    }
+
     if (!validate()) {
       setStatus('error');
       return;
@@ -72,12 +126,10 @@ export default function EnquiryForm({
     setStatus('submitting');
     try {
       await sendQuery({
-        name: formData.name,
-        contact: formData.contact,
-        businessName: formData.businessName,
-        packageName: formData.packageName,
-        message: formData.message,
+        ...normalizeEnquiry(formData),
+        packageLabel: getPackageLabel(formData.packageId),
       });
+      recordSubmitAt();
       setStatus('success');
       setFormData((prev) => ({
         ...prev,
@@ -86,6 +138,7 @@ export default function EnquiryForm({
         businessName: '',
         message: '',
       }));
+      formStartedAt.current = Date.now();
       if (onSuccess) onSuccess();
     } catch (err) {
       console.error('Failed to send query:', err);
@@ -100,8 +153,29 @@ export default function EnquiryForm({
         : 'border-[rgba(34,211,238,0.2)] focus:border-cyan-400'
     }`;
 
+  const messageLength = formData.message.length;
+  const messageNearLimit = messageLength >= ENQUIRY_LIMITS.message * 0.9;
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="relative space-y-5">
+      <div
+        className="pointer-events-none absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+        aria-hidden="true"
+      >
+        <label htmlFor={`${idPrefix}-company-website`}>
+          Leave this field blank
+        </label>
+        <input
+          id={`${idPrefix}-company-website`}
+          name={HONEYPOT_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={handleChange}
+        />
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor={`${idPrefix}-name`} className={labelBase}>
@@ -112,6 +186,7 @@ export default function EnquiryForm({
             name="name"
             type="text"
             autoComplete="name"
+            maxLength={ENQUIRY_LIMITS.name}
             value={formData.name}
             onChange={handleChange}
             placeholder="e.g. Ayesha Khan"
@@ -135,6 +210,7 @@ export default function EnquiryForm({
             name="contact"
             type="text"
             autoComplete="tel"
+            maxLength={ENQUIRY_LIMITS.contact}
             value={formData.contact}
             onChange={handleChange}
             placeholder="Number/Email"
@@ -163,6 +239,7 @@ export default function EnquiryForm({
             name="businessName"
             type="text"
             autoComplete="organization"
+            maxLength={ENQUIRY_LIMITS.businessName}
             value={formData.businessName}
             onChange={handleChange}
             placeholder="e.g. Studio Bloom"
@@ -176,18 +253,24 @@ export default function EnquiryForm({
           </label>
           <select
             id={`${idPrefix}-package`}
-            name="packageName"
-            value={formData.packageName}
+            name="packageId"
+            value={formData.packageId}
             onChange={handleChange}
-            aria-invalid={Boolean(errors.packageName)}
-            className={fieldClasses(errors.packageName)}
+            aria-invalid={Boolean(errors.packageId)}
+            aria-describedby={errors.packageId ? `${idPrefix}-package-error` : undefined}
+            className={fieldClasses(errors.packageId)}
           >
-            {contact.packageOptions.map((option) => (
-              <option key={option} value={option} className="bg-[#0A0F24] text-[#F8FAFC]">
-                {option}
+            {packageOptions.map((option) => (
+              <option key={option.id} value={option.id} className="bg-[#0A0F24] text-[#F8FAFC]">
+                {option.label}
               </option>
             ))}
           </select>
+          {errors.packageId && (
+            <p id={`${idPrefix}-package-error`} className="mt-1.5 text-xs text-rose-300">
+              {errors.packageId}
+            </p>
+          )}
         </div>
       </div>
 
@@ -199,22 +282,37 @@ export default function EnquiryForm({
           id={`${idPrefix}-message`}
           name="message"
           rows={4}
+          maxLength={ENQUIRY_LIMITS.message}
           value={formData.message}
           onChange={handleChange}
           placeholder="What do you sell or offer, and when would you like to launch?"
           aria-invalid={Boolean(errors.message)}
-          aria-describedby={errors.message ? `${idPrefix}-message-error` : undefined}
+          aria-describedby={errors.message ? `${idPrefix}-message-error` : `${idPrefix}-message-count`}
           className={`w-full rounded-xl bg-[#050816] border p-4 text-sm sm:text-base text-[#F8FAFC] placeholder:text-[#94A3B8]/60 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
             errors.message
               ? 'border-rose-400/70'
               : 'border-[rgba(34,211,238,0.2)] focus:border-cyan-400'
           }`}
         />
-        {errors.message && (
-          <p id={`${idPrefix}-message-error`} className="mt-1.5 text-xs text-rose-300">
-            {errors.message}
-          </p>
-        )}
+        <div className="mt-1.5 flex items-start justify-between gap-4">
+          {errors.message ? (
+            <p id={`${idPrefix}-message-error`} className="text-xs text-rose-300">
+              {errors.message}
+            </p>
+          ) : (
+            <span className="text-xs text-[#64748B]">
+              Long messages are capped so Discord can accept them.
+            </span>
+          )}
+          <span
+            id={`${idPrefix}-message-count`}
+            className={`shrink-0 text-xs tabular-nums ${
+              messageNearLimit ? 'text-amber-300' : 'text-[#64748B]'
+            }`}
+          >
+            {messageLength}/{ENQUIRY_LIMITS.message}
+          </span>
+        </div>
       </div>
 
       {status === 'error' && (
@@ -224,6 +322,19 @@ export default function EnquiryForm({
         >
           <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
           <span>Please fix the highlighted fields above before sending.</span>
+        </div>
+      )}
+
+      {status === 'rateLimited' && (
+        <div
+          role="alert"
+          className="flex items-center gap-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 px-4 py-3 text-sm text-amber-200"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <span>
+            Please wait about {cooldownSeconds} second
+            {cooldownSeconds === 1 ? '' : 's'} before sending another enquiry.
+          </span>
         </div>
       )}
 

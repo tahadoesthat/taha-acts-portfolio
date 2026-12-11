@@ -13,14 +13,15 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import MobileWhatsAppButton from './components/MobileWhatsAppButton';
 import EnquiryModal from './components/EnquiryModal';
+import { defaultPackageId } from './data/pricingTiers';
 
 export default function App() {
-  const [selectedPackage, setSelectedPackage] = useState('Growth ($49.99/mo)');
+  const [selectedPackageId, setSelectedPackageId] = useState(defaultPackageId);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
 
-  const openEnquiry = (packageLabel) => {
-    if (packageLabel) {
-      setSelectedPackage(packageLabel);
+  const openEnquiry = (packageId) => {
+    if (packageId) {
+      setSelectedPackageId(packageId);
     }
     setEnquiryOpen(true);
   };
@@ -46,7 +47,7 @@ export default function App() {
           <CapabilitiesSection />
           <TechStackSection />
           <FaqSection />
-          <ContactSection selectedPackage={selectedPackage} />
+          <ContactSection selectedPackageId={selectedPackageId} />
         </main>
 
         <Footer />
@@ -54,7 +55,7 @@ export default function App() {
         <EnquiryModal
           open={enquiryOpen}
           onClose={() => setEnquiryOpen(false)}
-          selectedPackage={selectedPackage}
+          selectedPackageId={selectedPackageId}
         />
       </div>
     </MotionConfig>

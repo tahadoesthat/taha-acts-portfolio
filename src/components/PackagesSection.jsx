@@ -36,7 +36,7 @@ export default function PackagesSection({ onOpenEnquiry }) {
 
   const handleEnquire = (tier) => {
     if (onOpenEnquiry) {
-      onOpenEnquiry(tier.packageLabel);
+      onOpenEnquiry(tier.id);
       return;
     }
     const contact = document.getElementById('contact');

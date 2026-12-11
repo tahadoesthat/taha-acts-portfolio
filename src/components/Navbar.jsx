@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import { LogoMark, Button } from './ui/Primitives';
@@ -7,6 +7,8 @@ export default function Navbar({ onOpenEnquiry }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState('');
+  const panelRef = useRef(null);
+  const toggleRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -43,6 +45,38 @@ export default function Navbar({ onOpenEnquiry }) {
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      toggleRef.current?.focus();
+    };
+
+    const onPointerDown = (event) => {
+      if (
+        panelRef.current?.contains(event.target) ||
+        toggleRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      setMobileOpen(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    panelRef.current?.querySelector('a, button')?.focus();
+  }, [mobileOpen]);
 
   const handleLinkClick = () => {
     setMobileOpen(false);
@@ -93,6 +127,7 @@ export default function Navbar({ onOpenEnquiry }) {
         </nav>
 
         <button
+          ref={toggleRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
@@ -106,8 +141,9 @@ export default function Navbar({ onOpenEnquiry }) {
 
       {mobileOpen && (
         <div
+          ref={panelRef}
           id="mobile-nav-panel"
-          className="lg:hidden absolute top-16 inset-x-0 bg-[#0A0F24] border-b border-[rgba(34,211,238,0.2)] px-4 sm:px-6 py-6 shadow-2xl"
+          className="lg:hidden absolute top-16 inset-x-0 bg-[#0A0F24] border-b border-[rgba(34,211,238,0.2)] px-4 py-6 shadow-2xl sm:px-6"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {siteContent.nav.links.map((link) => {

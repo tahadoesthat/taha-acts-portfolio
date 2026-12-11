@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { siteContent } from '../../data/siteContent';
 
 export function LogoMark({ className = 'h-9 w-9' }) {
   const [imgFailed, setImgFailed] = useState(false);
+  // SVG ids must be unique when the logo is rendered more than once.
+  const gradientId = `taLogoGrad-${useId().replace(/:/g, '')}`;
 
   if (!imgFailed && siteContent.brand.logoPath) {
     return (
@@ -26,7 +28,7 @@ export function LogoMark({ className = 'h-9 w-9' }) {
       role="img"
     >
       <defs>
-        <linearGradient id="taLogoGrad" x1="4" y1="6" x2="44" y2="42" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradientId} x1="4" y1="6" x2="44" y2="42" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#06B6D4" />
           <stop offset="40%" stopColor="#22D3EE" />
           <stop offset="75%" stopColor="#22C55E" />
@@ -40,12 +42,12 @@ export function LogoMark({ className = 'h-9 w-9' }) {
         height="44"
         rx="12"
         fill="#0A0F24"
-        stroke="url(#taLogoGrad)"
+        stroke={`url(#${gradientId})`}
         strokeWidth="2"
       />
       <path
         d="M11 16H25M18 16V33M27 33L32.5 16L38 33M29 27.5H36"
-        stroke="url(#taLogoGrad)"
+        stroke={`url(#${gradientId})`}
         strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"

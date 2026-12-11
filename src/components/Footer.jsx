@@ -1,7 +1,7 @@
 import React from 'react';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
-import { legalNav } from '../data/legalContent';
+import { legalNav } from '../data/legalNav';
 import { openCookieSettings } from '../lib/cookieConsent';
 import { LogoMark } from './ui/Primitives';
 

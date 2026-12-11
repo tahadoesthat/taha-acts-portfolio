@@ -1,46 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import EnquiryForm from './EnquiryForm';
+import { useModalA11y } from '../lib/useModalA11y';
 
-export default function EnquiryModal({ open, onClose, selectedPackage }) {
-  const panelRef = useRef(null);
-  const previouslyFocused = useRef(null);
-
-  // Close on Escape.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
-  // Lock body scroll and move focus into the dialog while open.
-  useEffect(() => {
-    if (!open) return undefined;
-
-    previouslyFocused.current = document.activeElement;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-
-    const focusTimer = window.setTimeout(() => {
-      const firstField = panelRef.current?.querySelector(
-        'input, select, textarea'
-      );
-      (firstField || panelRef.current)?.focus();
-    }, 50);
-
-    return () => {
-      document.body.style.overflow = overflow;
-      window.clearTimeout(focusTimer);
-      if (previouslyFocused.current instanceof HTMLElement) {
-        previouslyFocused.current.focus();
-      }
-    };
-  }, [open]);
+export default function EnquiryModal({ open, onClose, selectedPackageId }) {
+  // Escape, focus trap, background inerting, scroll lock, and focus restore.
+  const panelRef = useModalA11y(open, onClose, {
+    initialFocusSelector: 'input[name="name"]',
+  });
 
   return createPortal(
     <AnimatePresence>
@@ -94,7 +63,10 @@ export default function EnquiryModal({ open, onClose, selectedPackage }) {
               </button>
             </div>
 
-            <EnquiryForm selectedPackage={selectedPackage} idPrefix="modal" />
+            <EnquiryForm
+              selectedPackageId={selectedPackageId}
+              idPrefix="modal"
+            />
           </motion.div>
         </motion.div>
       )}

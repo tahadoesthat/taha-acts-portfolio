@@ -1,0 +1,14 @@
+# Canonicalise legacy/alias paths.
+#
+# Do NOT add a catch-all "/* /index.html 200" rule: Cloudflare Pages applies
+# redirects before static assets, so that rule rewrites JS/CSS requests to
+# index.html and breaks the app. Pages already serves index.html for unmatched
+# paths as long as there is no top-level 404.html.
+/privacy    /privacy-policy   301
+/refund     /refund-policy    301
+/refunds    /refund-policy    301
+/terms      /terms-of-service 301
+/cookies    /cookie-policy    301
+/cookie     /cookie-policy    301
+/checkout   /                 301
+/welcome    /                 301

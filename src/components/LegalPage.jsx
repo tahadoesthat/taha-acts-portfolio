@@ -2,8 +2,10 @@ import React, { useEffect } from 'react';
 import { ArrowLeft, CalendarDays, FileText } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
 import { getLegalPage, legalNav } from '../data/legalContent';
+import { applyPageMeta } from '../lib/seo';
 import { LogoMark } from './ui/Primitives';
 import Footer from './Footer';
+import NotFound from './NotFound';
 
 export default function LegalPage({ pageKey }) {
   const page = getLegalPage(pageKey);
@@ -13,37 +15,16 @@ export default function LegalPage({ pageKey }) {
 
     window.scrollTo(0, 0);
 
-    const previousTitle = document.title;
-    document.title = `${page.title} | ${siteContent.brand.name}`;
-
-    const meta = document.querySelector('meta[name="description"]');
-    const previousDescription = meta?.getAttribute('content') ?? null;
-    meta?.setAttribute('content', page.intro);
-
-    return () => {
-      document.title = previousTitle;
-      if (meta && previousDescription !== null) {
-        meta.setAttribute('content', previousDescription);
-      }
-    };
+    return applyPageMeta({
+      title: `${page.title} | ${siteContent.brand.name}`,
+      description: page.intro,
+      path: page.path,
+      canonical: true,
+    });
   }, [page]);
 
   if (!page) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#050816] px-4 text-center">
-        <div>
-          <h1 className="font-heading text-3xl font-bold text-[#F8FAFC]">
-            Page not found
-          </h1>
-          <a
-            href="/"
-            className="mt-6 inline-flex items-center justify-center rounded-full bg-[#06B6D4] px-6 py-3 font-heading text-sm font-semibold text-[#031018] transition-colors hover:bg-[#22D3EE]"
-          >
-            Back to homepage
-          </a>
-        </div>
-      </main>
-    );
+    return <NotFound />;
   }
 
   const otherPages = legalNav.filter((item) => item.key !== page.key);

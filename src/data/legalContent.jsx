@@ -1,5 +1,6 @@
 import React from 'react';
 import { siteContent } from './siteContent';
+import { legalNav, legalPaths } from './legalNav';
 
 const { brand } = siteContent;
 const LAST_UPDATED = 'December 10, 2026';
@@ -25,8 +26,8 @@ function ContactDetails() {
 
 const privacy = {
   key: 'privacy',
-  path: '/privacy-policy',
-  eyebrow: 'LEGAL ? PRIVACY',
+  path: legalPaths.privacy,
+  eyebrow: 'LEGAL \u00B7 PRIVACY',
   title: 'Privacy Policy',
   intro:
     'This Privacy Policy explains how Taha Acts collects, uses, and shares personal information when you visit our website, contact us, or use our services. It also explains the choices and rights you have.',
@@ -190,7 +191,14 @@ const privacy = {
           <p>We share personal information only as needed with:</p>
           <ul>
             <li>payment, invoicing, or fraud-prevention providers when used for an invoice;</li>
-            <li>hosting, storage, and content delivery providers, including AWS Amplify;</li>
+            <li>
+              hosting, storage, and content delivery providers, including AWS
+              Amplify or Cloudflare;
+            </li>
+            <li>
+              Discord, our team messaging platform, which receives and stores
+              the details you submit through the website enquiry form;
+            </li>
             <li>email and communication providers;</li>
             <li>
               social media and advertising platforms such as Meta, Google,
@@ -382,8 +390,8 @@ const privacy = {
 
 const refund = {
   key: 'refund',
-  path: '/refund-policy',
-  eyebrow: 'LEGAL ? BILLING',
+  path: legalPaths.refund,
+  eyebrow: 'LEGAL \u00B7 BILLING',
   title: 'Refund Policy',
   intro:
     'This Refund Policy explains when you can cancel a plan or request a refund for Taha Acts services. It should be read together with our Terms of Service. Invoices are issued by Taha Acts and approved refunds are issued by Taha Acts using the original payment method where possible.',
@@ -604,8 +612,8 @@ const refund = {
 
 const terms = {
   key: 'terms',
-  path: '/terms-of-service',
-  eyebrow: 'LEGAL ? AGREEMENT',
+  path: legalPaths.terms,
+  eyebrow: 'LEGAL \u00B7 AGREEMENT',
   title: 'Terms of Service',
   intro:
     'These Terms of Service govern your use of the Taha Acts website and services. By using the website, submitting an enquiry, or purchasing a plan, you agree to these terms. Please read them carefully.',
@@ -1013,8 +1021,8 @@ const terms = {
 
 const cookie = {
   key: 'cookie',
-  path: '/cookie-policy',
-  eyebrow: 'LEGAL ? COOKIES',
+  path: legalPaths.cookie,
+  eyebrow: 'LEGAL \u00B7 COOKIES',
   title: 'Cookie Policy',
   intro:
     'This Cookie Policy explains how Taha Acts uses cookies and similar technologies on this website, what they do, and how you can control them. It should be read together with our Privacy Policy.',
@@ -1201,12 +1209,7 @@ const cookie = {
 
 export const legalPages = { privacy, refund, terms, cookie };
 
-export const legalNav = [
-  { key: 'privacy', label: 'Privacy Policy', path: privacy.path },
-  { key: 'refund', label: 'Refund Policy', path: refund.path },
-  { key: 'terms', label: 'Terms of Service', path: terms.path },
-  { key: 'cookie', label: 'Cookie Policy', path: cookie.path },
-];
+export { legalNav };
 
 export function getLegalPage(key) {
   return legalPages[key] ?? null;

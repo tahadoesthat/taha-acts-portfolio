@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { siteContent } from '../data/siteContent';
+import { enterpriseTier } from '../data/pricingTiers';
 import { Button, Reveal } from './ui/Primitives';
 
 export default function EnterpriseSection({ onOpenEnquiry }) {
@@ -8,7 +9,7 @@ export default function EnterpriseSection({ onOpenEnquiry }) {
 
   const handleBook = () => {
     if (onOpenEnquiry) {
-      onOpenEnquiry(enterprise.packageValue);
+      onOpenEnquiry(enterpriseTier.id);
     }
   };
 

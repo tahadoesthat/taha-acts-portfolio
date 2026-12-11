@@ -33,7 +33,7 @@ export const siteContent = {
       'Hi Taha Acts, I would like to learn more about your monthly website and social media packages.',
     trustChips: [
       '6-month plans',
-      'Free website setup',
+      'Free setup on 6-month plans',
       '24-hour support',
       'Posts published daily',
     ],
@@ -189,7 +189,6 @@ export const siteContent = {
       'Team training and monthly reviews',
     ],
     ctaLabel: 'Book a Discovery Call',
-    packageValue: 'Enterprise Consulting (from $300/mo)',
   },
 
   process: {
@@ -311,12 +310,6 @@ export const siteContent = {
     heading: 'Ready to hand off your digital presence?',
     subtext:
       'Pick your package and send us a quick note with the best way to reach you. We reply to every enquiry as soon as we can.',
-    packageOptions: [
-      'Starter ($34.99/mo)',
-      'Growth ($49.99/mo)',
-      'Pro ($89.99/mo)',
-      'Enterprise Consulting (from $300/mo)',
-    ],
     detailsTitle: 'Direct Contact',
     detailsSubtext:
       'Prefer to reach out directly? Message us on WhatsApp, send an email, or schedule a discovery call.',

@@ -4,7 +4,7 @@ import { siteContent } from '../data/siteContent';
 import { Card, SectionHeader, Reveal } from './ui/Primitives';
 import EnquiryForm from './EnquiryForm';
 
-export default function ContactSection({ selectedPackage }) {
+export default function ContactSection({ selectedPackageId }) {
   const { contact, brand } = siteContent;
 
   return (
@@ -22,7 +22,7 @@ export default function ContactSection({ selectedPackage }) {
         <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form */}
           <Card interactive={false} className="lg:col-span-7 p-6 sm:p-8">
-            <EnquiryForm selectedPackage={selectedPackage} idPrefix="contact" />
+            <EnquiryForm selectedPackageId={selectedPackageId} idPrefix="contact" />
           </Card>
 
           {/* Direct Contact Details */}
