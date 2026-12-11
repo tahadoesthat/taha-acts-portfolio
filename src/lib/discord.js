@@ -1,64 +1,74 @@
 /**
- * Sends website enquiries to the Taha Acts backend.
+ * Sends website enquiries to Discord via incoming webhooks.
  *
- * The frontend never touches Discord webhooks. It POSTs this payload to
- * VITE_ENQUIRY_ENDPOINT (an Amplify serverless function at
- * amplify/functions/enquiry/function.ts), which forwards to the correct
- * Discord channel webhook server-side.
+ * Each package routes to its own Discord channel webhook.
  *
- * In local development without VITE_ENQUIRY_ENDPOINT configured, the payload
- * is logged to the console so the form UI can still be tested.
+ * SECURITY NOTE: These webhook URLs are hardcoded in the client bundle.
+ * Anyone who inspects the bundle can extract them and send messages to your
+ * Discord channels. Replace with a backend endpoint (VITE_ENQUIRY_ENDPOINT)
+ * before launching publicly if you want to prevent abuse.
  */
 
-const ENDPOINT = import.meta.env.VITE_ENQUIRY_ENDPOINT;
-const IS_DEV = import.meta.env.DEV;
+const WEBHOOKS = {
+  starter:
+    'https://discord.com/api/webhooks/1580624952888000522/jZeMsXMxjbY6SdbVwUmUNkZPhLGvfsqo0kUkNF-KcJzPfdKskZNfKkuvVDvSCwXLUiXN',
+  growth:
+    'https://discord.com/api/webhooks/1580625256077598782/45EoPqoylr4vnbQ7_fLc_gZ_iIGaBIUGq1jQ-TvWTOmqw5RvZZyZpak8BoaZZrxPoKJf',
+  pro:
+    'https://discord.com/api/webhooks/1580625453238980628/Adg6mavTjuAhb7h4mjzt5YcElklOb8ppNFggQSnFOO9rjVVP8A2DhAe131rNFNvoIEcf',
+  enterprise:
+    'https://discord.com/api/webhooks/1580625684060049548/KoE4wgiyUimpv9xUlh2VGMAdvk-rkFmHkmXPwmf9NFgO9qpH5bnLIK2Xums5Cgjg53N4',
+};
+
+function resolveWebhook(packageName = '') {
+  const value = String(packageName).toLowerCase();
+  if (value.includes('starter')) return WEBHOOKS.starter;
+  if (value.includes('growth')) return WEBHOOKS.growth;
+  if (value.includes('pro')) return WEBHOOKS.pro;
+  if (value.includes('enterprise')) return WEBHOOKS.enterprise;
+  return null;
+}
 
 const toField = (name, value) => ({
   name,
-  value: value?.trim() ? value.trim().slice(0, 1024) : '—',
+  value: value?.trim() ? value.trim().slice(0, 1024) : '�',
   inline: false,
 });
 
 export async function sendQuery(form) {
+  const webhookUrl = resolveWebhook(form.packageName);
+  if (!webhookUrl) {
+    throw new Error('No enquiry channel is configured for the selected package.');
+  }
+
   const payload = {
-    source: 'taha-acts-website',
-    timestamp: new Date().toISOString(),
-    fields: [
-      toField('Name', form.name),
-      toField('Contact', form.contact),
-      toField('Business', form.businessName),
-      toField('Package', form.packageName),
-      toField('Message', form.message),
+    username: 'Taha Acts Website',
+    allowed_mentions: { parse: [] },
+    embeds: [
+      {
+        title: 'New Website Enquiry',
+        color: 0x06b6d4,
+        fields: [
+          toField('Name', form.name),
+          toField('Contact', form.contact),
+          toField('Business', form.businessName),
+          toField('Package', form.packageName),
+          toField('Message', form.message),
+        ],
+        footer: { text: 'tahaacts.com enquiry form' },
+        timestamp: new Date().toISOString(),
+      },
     ],
   };
 
-  if (!ENDPOINT) {
-    if (IS_DEV) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        'VITE_ENQUIRY_ENDPOINT not set — logging enquiry to console instead. '
-        + 'Configure it to forward submissions to Discord.',
-      );
-      // eslint-disable-next-line no-console
-      console.log('Enquiry payload:', payload);
-      return true;
-    }
-    throw new Error(
-      'Enquiry endpoint is not configured. Set VITE_ENQUIRY_ENDPOINT to your '
-      + 'Amplify function URL (amplify/functions/enquiry) before submitting.',
-    );
-  }
-
-  const res = await fetch(ENDPOINT, {
+  const res = await fetch(webhookUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
-    throw new Error(`Enquiry endpoint failed (${res.status}): ${detail}`);
+    throw new Error(`Discord webhook failed (${res.status}): ${detail}`);
   }
-
-  return res.ok;
 }
