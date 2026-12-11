@@ -8,7 +8,7 @@ Marketing site for Taha Acts.
 - Tailwind CSS
 - Framer Motion
 - Lucide React
-- Deployed as a static site (Cloudflare Pages recommended; AWS Amplify config retained)
+- Hosted on AWS Amplify; Cloudflare runs in front as a DNS, TLS, WAF and header proxy
 
 | Environment | URL |
 | --- | --- |
@@ -32,26 +32,12 @@ npm test          # Node's built-in test runner (pure logic)
 npm run build     # production build check
 ```
 
-CI in `.github/workflows/ci.yml` runs `npm ci`, `npm test`, and `npm run build`
-on pushes to `main` and on pull requests.
+CI in `.github/workflows/ci.yml` runs `npm ci`, `npm run lint`, `npm test`, and
+`npm run build` on pushes to `main` and on pull requests.
 
 ## Deploying
 
-### Cloudflare Pages (recommended)
-
-`public/_headers` and `public/_redirects` are copied into `dist` by Vite and are
-applied by Cloudflare Pages. `wrangler.toml` records the build output directory.
-Do not add a top-level `public/404.html`: it disables Cloudflare Pages' built-in
-SPA fallback and client-side routes would return 404.
-
-1. Create a Cloudflare Pages project connected to this repository.
-2. Build command: `npm run build`
-3. Build output directory: `dist`
-4. Deploy. Security headers and the SPA fallback are applied automatically.
-
-You can also deploy a local build with `npx wrangler pages deploy dist`.
-
-### AWS Amplify (existing)
+### AWS Amplify (host)
 
 ```bash
 npm run build                 # optional local check
@@ -59,10 +45,31 @@ aws amplifygen3 deploy        # preview
 aws amplifygen3 deploy -e production
 ```
 
-Amplify Hosting does **not** read `public/_headers`. If Amplify remains the
-production host, configure the same headers through Amplify custom headers
-(`customHttp.yml` or the console). Otherwise the CSP, HSTS, and other headers in
-`public/_headers` will not be served.
+`amplify.jsonc` sets `spa_fallback` to `/index.html`, so client-side routes and
+unknown paths render through the React router.
+
+### Cloudflare (security layer, not host)
+
+The app is **not** deployed to Cloudflare Pages. Cloudflare proxies the Amplify
+origin with DNS, TLS, WAF, and response headers. Because of that, the repo does
+not ship `public/_headers`, `public/_redirects`, or `wrangler.toml`; they only
+work when Cloudflare hosts the files.
+
+Full setup steps, the exact response header rule, alias redirects, WAF settings,
+and the origin-bypass caveat are in [`cloudflare/README.md`](cloudflare/README.md).
+
+The short version:
+
+1. Move the domain to Cloudflare nameservers and recreate all DNS records.
+2. Add the custom domain in Amplify, validate with **DNS only** records, then
+   proxy the apex and `www` records.
+3. Set SSL/TLS to **Full (strict)**, enable Always Use HTTPS, then HSTS.
+4. Add the security headers with a **Response Header Transform Rule** in
+   Cloudflare.
+5. Deploy the Free Managed Ruleset in WAF.
+
+Amplify's default `*.amplifyapp.com` hostname stays publicly reachable, so this
+protects the custom domain, not a hidden origin.
 
 ## Security
 
@@ -74,10 +81,13 @@ production host, configure the same headers through Amplify custom headers
 - Enquiries are sent directly from the browser to Discord. Client-side
   safeguards (length limits, a honeypot, a minimum fill time, and a per-browser
   cooldown) reduce casual spam but can be bypassed.
-- Security headers are defined in `public/_headers` and are applied by
-  Cloudflare Pages: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
-  `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`,
-  `Cross-Origin-Resource-Policy`, HSTS, and a Content-Security-Policy.
+- Security headers are configured as a Cloudflare **Response Header Transform
+  Rule**, not as files in this repo: `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, HSTS, and a
+  Content-Security-Policy. See [`cloudflare/README.md`](cloudflare/README.md).
+  Requests sent directly to the Amplify hostname bypass Cloudflare and do not
+  receive these headers.
 - All `target="_blank"` links use `rel="noopener noreferrer"`.
 - No online payments are collected on the site; invoices are sent personally
   after consultation.
@@ -94,9 +104,9 @@ production host, configure the same headers through Amplify custom headers
 - JSON-LD structured data (`Organization`, `WebSite`) in `index.html`
 - Client-side routes for legal pages (`/privacy-policy`, `/refund-policy`,
   `/terms-of-service`, `/cookie-policy`) with a dedicated not-found view
-- `spa_fallback` in `amplify.jsonc`; Cloudflare Pages uses its built-in SPA
-  fallback (unknown paths return `index.html` as long as there is no top-level
-  `404.html`). `_redirects` only canonicalises alias paths.
+- `spa_fallback` in `amplify.jsonc`; alias paths are normalised by the client
+  router and can also be redirected at the edge with Cloudflare Single
+  Redirects
 
 ## Legal routes
 
@@ -116,6 +126,8 @@ provider so visitors are asked again.
 
 ## Project structure
 
+- `cloudflare/README.md` — Cloudflare proxy security layer (headers, TLS, WAF,
+  redirects)
 - `src/lib/routes.js` — path normalisation and client-side route resolution
 - `src/lib/enquiry.js` — validation and abuse heuristics (unit tested)
 - `src/lib/seo.js` — per-route metadata

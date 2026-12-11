@@ -1,8 +1,0 @@
-# Cloudflare Pages configuration.
-# Build command: npm run build
-# Build output directory: dist
-# `public/_headers` and `public/_redirects` are copied into `dist` by Vite and
-# applied by Cloudflare Pages. They are not applied by AWS Amplify Hosting.
-name = "taha-acts-portfolio"
-pages_build_output_dir = "dist"
-compatibility_date = "2026-12-11"

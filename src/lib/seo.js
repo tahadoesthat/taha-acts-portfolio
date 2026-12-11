@@ -2,9 +2,9 @@
  * Small document metadata helper.
  *
  * Route-specific titles, canonical URLs, and social tags are applied at
- * runtime so the site works on any host (Amplify, Cloudflare Pages, custom
- * domain) without rebuilding. Static tags in index.html remain the fallback
- * for crawlers that do not execute JavaScript.
+ * runtime so the site works on any host (Amplify, a Cloudflare proxy, or a
+ * custom domain) without rebuilding. Static tags in index.html remain the
+ * fallback for crawlers that do not execute JavaScript.
  */
 
 const META_TAGS = Object.freeze([
